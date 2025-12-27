@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Direction {
+  BUY
+  SELL
+}
+
+model TradingDay {
+  id         Int      @id @default(autoincrement())
+  date       DateTime @unique
+  notes      String?
+  trades     Trade[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Trade {
+  id             Int         @id @default(autoincrement())
+  tradingDay     TradingDay  @relation(fields: [tradingDayId], references: [id], onDelete: Cascade)
+  tradingDayId   Int
+  tradeNumber    Int
+  entryPrice     Decimal
+  stopLoss       Decimal
+  takeProfit     Decimal
+  riskReward     Decimal?
+  lotSize        Decimal
+  pairSymbol     String
+  direction      Direction
+  screenshotPath String?
+  aiSummary      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tradingDayId, tradeNumber])
+}
